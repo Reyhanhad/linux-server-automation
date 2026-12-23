@@ -5,11 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User={{ api_user }}
-Group={{ api_group }}
-WorkingDirectory={{ api_install_dir }}
-Environment=API_PORT={{ api_port }}
-ExecStart=/usr/bin/python3 {{ api_install_dir }}/health_api.py
+User={{ status_api_user }}
+Group={{ status_api_group }}
+WorkingDirectory={{ status_api_install_dir }}
+Environment=API_PORT={{ status_api_port }}
+ExecStart=/usr/bin/python3 {{ status_api_install_dir }}/health_api.py
 Restart=on-failure
 RestartSec=3s
 NoNewPrivileges=true
@@ -21,7 +21,7 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 LockPersonality=true
 RestrictSUIDSGID=true
-ReadWritePaths={{ api_install_dir }}
+ReadWritePaths={{ status_api_install_dir }}
 
 [Install]
 WantedBy=multi-user.target

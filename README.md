@@ -41,6 +41,15 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+To run the same static checks as CI, install the development dependencies too:
+
+```bash
+python -m pip install -r requirements-dev.txt
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i .github/ci-inventory.ini playbook.yml --syntax-check
+ansible-lint playbook.yml roles/status_api
+```
+
 For this lab, use VirtualBox NAT port forwarding: host `127.0.0.1:2222` to guest port `22`. The API port is not forwarded to the workstation.
 
 ## Configure
@@ -104,6 +113,7 @@ Applied to an Ubuntu Server 24.04.4 VM through VirtualBox NAT. The `status-api` 
 - Safe service ownership and systemd hardening options.
 - Explicit firewall policy and SSH source restriction.
 - Idempotent configuration and check mode review.
+- GitHub Actions CI for Ansible syntax and lint checks without VM credentials.
 
 ## Scope and next steps
 
