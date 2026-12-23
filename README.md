@@ -31,7 +31,7 @@ Ubuntu Server VM
 - An Ubuntu Server 24.04 VM with a network address reachable from your workstation.
 - An SSH user with sudo access on the VM.
 - Ansible Core on the workstation and the `community.general` collection (for UFW).
-- SSH public-key access is recommended. Do not put passwords or private keys in this repository.
+- SSH public-key access from the workstation. Do not put passwords or private keys in this repository.
 
 On an Arch Linux workstation, create an isolated Ansible environment from the project directory:
 
@@ -50,7 +50,14 @@ ansible-playbook -i .github/ci-inventory.ini playbook.yml --syntax-check
 ansible-lint playbook.yml roles/status_api
 ```
 
-For this lab, use VirtualBox NAT port forwarding: host `127.0.0.1:2222` to guest port `22`. The API port is not forwarded to the workstation.
+For this lab, use VirtualBox NAT port forwarding: host `127.0.0.1:2222` to guest port `22`. The API port is not forwarded to the workstation. Install your workstation's public key on the VM and verify SSH access:
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 2222 kirko@127.0.0.1
+ssh -i ~/.ssh/id_ed25519 -p 2222 kirko@127.0.0.1
+```
+
+The second command should open a VM shell without asking for the VM user's SSH password. Exit the shell before running Ansible. The sudo password is still requested by `-K`.
 
 ## Configure
 
@@ -65,14 +72,14 @@ For this lab, use VirtualBox NAT port forwarding: host `127.0.0.1:2222` to guest
 4. Check connectivity and inspect the planned changes:
 
    ```bash
-   ansible all -m ping -k -K
-   ansible-playbook playbook.yml --check --diff -k -K
+   ansible all -m ping -K
+   ansible-playbook playbook.yml --check --diff -K
    ```
 
 5. Apply the configuration:
 
    ```bash
-   ansible-playbook playbook.yml --diff -k -K
+   ansible-playbook playbook.yml --diff -K
    ```
 
 The playbook enables UFW after adding the SSH allow rule. Confirm the SSH source matches your VirtualBox NAT setup before applying, or you could lock yourself out of the VM. In this lab, VirtualBox's NAT gateway is `10.0.2.2`.
@@ -83,7 +90,7 @@ In check mode, Ansible skips starting or restarting the service because the unit
 Query the API from inside the guest via Ansible:
 
 ```bash
-ansible linux_servers -m uri -a 'url=http://127.0.0.1:8080/health return_content=true' -k -K
+ansible linux_servers -m uri -a 'url=http://127.0.0.1:8080/health return_content=true' -K
 ```
 
 Expected response:
