@@ -55,7 +55,7 @@ For this lab, use VirtualBox NAT port forwarding: host `127.0.0.1:2222` to guest
 ## Configure
 
 1. Copy `inventory.ini.example` to `inventory.ini` and set the VM address and SSH user.
-2. Copy `group_vars/all.yml.example` to `group_vars/all.yml`. Set `admin_cidr` to the source address seen by the VM for administrator connections. In this VirtualBox NAT lab it is `10.0.2.2/32`; for another network, identify the correct source address and use a single-host CIDR. Avoid `0.0.0.0/0` for SSH.
+2. Copy `group_vars/all.yml.example` to `group_vars/all.yml`. Set `status_api_admin_cidr` to the source address seen by the VM for administrator connections. In this VirtualBox NAT lab it is `10.0.2.2/32`; for another network, identify the correct source address and use a single-host CIDR. Avoid `0.0.0.0/0` for SSH.
 3. Install the collection:
 
    ```bash
