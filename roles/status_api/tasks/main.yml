@@ -96,3 +96,21 @@
     state: started
     daemon_reload: true
   when: not ansible_check_mode
+
+- name: Apply pending service changes before checking the API
+  ansible.builtin.meta: flush_handlers
+
+- name: Confirm the status API is healthy
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ status_api_port }}/health"
+    return_content: true
+    status_code: 200
+  register: status_api_health
+  until:
+    - status_api_health.status is defined
+    - status_api_health.status == 200
+    - status_api_health.json is defined
+    - status_api_health.json.status == "ok"
+  retries: 6
+  delay: 2
+  when: not ansible_check_mode

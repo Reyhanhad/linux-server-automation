@@ -83,7 +83,7 @@ The second command should open a VM shell without asking for the VM user's SSH p
    ```
 
 The playbook enables UFW after adding the SSH allow rule. Confirm the SSH source matches your VirtualBox NAT setup before applying, or you could lock yourself out of the VM. In this lab, VirtualBox's NAT gateway is `10.0.2.2`.
-In check mode, Ansible skips starting or restarting the service because the unit file is only previewed and does not yet exist on the VM.
+In check mode, Ansible skips starting or restarting the service and skips the health check because the unit file is only previewed and does not yet exist on the VM. During a normal run, Ansible applies any pending service changes, then requires `/health` to return HTTP 200 with `{"status":"ok"}`. A failed health check makes the playbook fail.
 
 ## Verify
 
@@ -107,6 +107,15 @@ sudo journalctl -u status-api --since today
 sudo ufw status verbose
 ```
 
+If the playbook fails at the health check, inspect the service and its recent logs on the VM:
+
+```bash
+ansible linux_servers -m command -a 'systemctl status status-api.service --no-pager' -K
+ansible linux_servers -m command -a 'journalctl -u status-api.service -n 50 --no-pager' -K
+```
+
+After fixing the cause, rerun the playbook. If the service is running but unresponsive, restart it with `ansible linux_servers -m ansible.builtin.systemd_service -a 'name=status-api.service state=restarted' -K`, then rerun the playbook to confirm the health check passes.
+
 Run the playbook again. Ansible should report no changes when the host already matches the declared configuration. That is idempotency: repeating the desired-state operation does not keep changing a correctly configured host.
 
 ## Verified lab result
@@ -120,6 +129,7 @@ Applied to an Ubuntu Server 24.04.4 VM through VirtualBox NAT. The `status-api` 
 - Safe service ownership and systemd hardening options.
 - Explicit firewall policy and SSH source restriction.
 - Idempotent configuration and check mode review.
+- Health verification after service changes, with retry and log-based troubleshooting.
 - GitHub Actions CI for Ansible syntax and lint checks without VM credentials.
 
 ## Scope and next steps
