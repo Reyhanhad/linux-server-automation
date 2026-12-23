@@ -1,0 +1,5 @@
+api_port: 8080
+api_user: status-api
+api_group: status-api
+api_install_dir: /opt/status-api
+admin_cidr: REPLACE_WITH_YOUR_WORKSTATION_IP/32

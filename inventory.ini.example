@@ -1,0 +1,2 @@
+[linux_servers]
+ubuntu-lab ansible_host=192.168.56.20 ansible_user=ubuntu

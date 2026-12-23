@@ -1,0 +1,8 @@
+---
+- name: Configure a secure Linux API host
+  hosts: linux_servers
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: status_api
